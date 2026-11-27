@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
-	"reflect"
+	"portfolio-mcp/internal/credentials"
+	"portfolio-mcp/internal/trading212"
 	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -20,47 +22,92 @@ func (a Account) String() string {
 const (
 	AccountTrading212Invest Account = "t212-invest"
 	AccountTrading212ISA    Account = "t212-isa"
-	AccountBinance          Account = "binance"
+	AccountAll              Account = "all"
 )
 
 var (
-	accounts = []string{string(AccountTrading212Invest), string(AccountTrading212ISA), string(AccountBinance)}
+	accounts = []string{string(AccountTrading212Invest), string(AccountTrading212ISA), string(AccountAll)}
 )
 
 type PortfolioInput struct {
 	Account Account `json:"account" jsonschema:"required"`
 }
 
-func getPortfolio(ctx context.Context, req *mcp.CallToolRequest, input PortfolioInput) (*mcp.CallToolResult, any, error) {
-	switch input.Account {
-	case "t212-invest":
-		return &mcp.CallToolResult{
-			Content: []mcp.Content{
-				&mcp.TextContent{Text: "Hello World!"},
-			},
-		}, nil, nil
+type AccountSummaryResponse struct {
+}
 
-	case "t212-isa":
-		return &mcp.CallToolResult{
-			Content: []mcp.Content{
-				&mcp.TextContent{Text: "Hello World!"},
-			},
-		}, nil, nil
+func getPortfolio(ctx context.Context, account Account) (any, error) {
+	switch account {
+	case AccountTrading212Invest, AccountTrading212ISA:
+		creds, err := credentials.Get(string(account))
 
-	case "binance":
-		return &mcp.CallToolResult{
-			Content: []mcp.Content{
-				&mcp.TextContent{Text: "Hello World!"},
-			},
-		}, nil, nil
+		if err != nil {
+			return "", err
+		}
+
+		req := trading212.AccountSummaryRequest
+
+		resp, err := trading212.Request[trading212.AccountSummaryResponse](ctx, req, trading212.Auth{
+			APIKey:    creds.Username,
+			SecretKey: creds.Password,
+		})
+
+		if err != nil {
+			return "", fmt.Errorf(
+				"failed to fetch portfolio: %w",
+				err,
+			)
+		}
+
+		return resp, nil
 
 	default:
-		return nil, nil, fmt.Errorf(
+		return "", fmt.Errorf(
 			"unsupported account type: %s. expected one of %s",
-			input.Account,
+			account,
 			strings.Join(accounts, ","),
 		)
 	}
+}
+
+func getPortfolioTool(ctx context.Context, req *mcp.CallToolRequest, input PortfolioInput) (*mcp.CallToolResult, any, error) {
+	var resp any
+
+	if input.Account == AccountAll {
+		combinedPortfolio := map[string]any{}
+
+		for _, a := range []Account{AccountTrading212Invest, AccountTrading212ISA} {
+			out, err := getPortfolio(ctx, a)
+
+			if err != nil {
+				combinedPortfolio[string(a)] = err.Error()
+			} else {
+				combinedPortfolio[string(a)] = out
+			}
+		}
+
+		resp = combinedPortfolio
+	} else {
+		portfolio, err := getPortfolio(ctx, input.Account)
+
+		if err != nil {
+			return nil, nil, err
+		}
+
+		resp = portfolio
+	}
+
+	respJson, err := json.Marshal(resp)
+
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to marshal response: %w", err)
+	}
+
+	return &mcp.CallToolResult{
+		Content: []mcp.Content{
+			&mcp.TextContent{Text: string(respJson)},
+		},
+	}, nil, nil
 }
 
 func main() {
@@ -69,25 +116,18 @@ func main() {
 		Version: "1.0.0",
 	}, nil)
 
-	getPortfolioSchema := &jsonschema.ForOptions{
-		TypeSchemas: map[reflect.Type]*jsonschema.Schema{
-			reflect.TypeFor[Account](): {
-				Type: "string",
-				Enum: []any{AccountTrading212Invest, AccountTrading212ISA, AccountBinance},
-			},
-		},
-	}
-
-	inputSchema, err := jsonschema.For[PortfolioInput](getPortfolioSchema)
+	inputSchema, err := jsonschema.For[PortfolioInput](nil)
 	if err != nil {
 		log.Fatal(err)
 	}
+	inputSchema.Properties["account"].Description = "Which provider's portfolio to fetch from."
+	inputSchema.Properties["account"].Enum = []any{AccountTrading212Invest, AccountTrading212ISA, AccountAll}
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "get-portfolio",
 		Description: "Get portfolio for specified or all linked accounts.",
 		InputSchema: inputSchema,
-	}, getPortfolio)
+	}, getPortfolioTool)
 
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
 		log.Fatal(err)
