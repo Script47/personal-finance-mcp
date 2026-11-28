@@ -75,7 +75,9 @@ var (
 	}
 )
 
-func Request[T any](ctx context.Context, request ProviderRequest, auth Auth) (*T, error) {
+func Request[T any](ctx context.Context, request ProviderRequest, auth Auth) (T, error) {
+	var out T
+
 	client := &http.Client{Timeout: time.Second * 5}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, request.Url, nil)
 	req.SetBasicAuth(auth.APIKey, auth.SecretKey)
@@ -87,13 +89,13 @@ func Request[T any](ctx context.Context, request ProviderRequest, auth Auth) (*T
 	resp, err := client.Do(req)
 
 	if err != nil {
-		return nil, fmt.Errorf("request %s failed with error: %w", request.Url, err)
+		return out, fmt.Errorf("request %s failed with error: %w", request.Url, err)
 	}
 
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status received: expected %d got %d", http.StatusOK, resp.StatusCode)
+		return out, fmt.Errorf("unexpected status received: expected %d got %d", http.StatusOK, resp.StatusCode)
 	}
 
 	body, err := io.ReadAll(resp.Body)
@@ -103,13 +105,11 @@ func Request[T any](ctx context.Context, request ProviderRequest, auth Auth) (*T
 
 	log.Println(string(body))
 
-	var out T
-
 	err = json.Unmarshal(body, &out)
 
 	if err != nil {
-		return nil, fmt.Errorf("failed to unmarshal response: %w", err)
+		return out, fmt.Errorf("failed to unmarshal response: %w", err)
 	}
 
-	return &out, nil
+	return out, nil
 }

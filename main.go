@@ -57,8 +57,6 @@ func getPortfolio(ctx context.Context, account Account) (any, error) {
 			)
 		}
 
-		//time.Sleep(time.Second * 2)
-
 		positionsResp, err := trading212.Request[[]trading212.PositionsResponse](ctx, trading212.PositionsRequest, trading212.Auth{
 			APIKey:    creds.Username,
 			SecretKey: creds.Password,
@@ -71,7 +69,7 @@ func getPortfolio(ctx context.Context, account Account) (any, error) {
 			)
 		}
 
-		return struct trading212.Portfolio{
+		return trading212.Portfolio{
 			AccountSummary: accountSummaryResp,
 			Positions:      positionsResp,
 		}, nil
