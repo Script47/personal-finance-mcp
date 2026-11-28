@@ -12,11 +12,11 @@ type Credential struct {
 	Password string
 }
 
-func Get(name string) (*Credential, error) {
+func Get(name string) (Credential, error) {
 	creds, err := wincred.GetGenericCredential(name)
 
 	if err != nil {
-		return nil, fmt.Errorf(
+		return Credential{}, fmt.Errorf(
 			"failed to get credentials: %w",
 			err,
 		)
@@ -24,16 +24,16 @@ func Get(name string) (*Credential, error) {
 
 	var uint16Creds []uint16
 
-	for i, cb := range creds.CredentialBlob {
-		if (i % 2) == 0 {
-			uint16Creds = append(uint16Creds, uint16(cb))
-		}
+	for i := 0; i < len(creds.CredentialBlob); i += 2 {
+		first := uint16(creds.CredentialBlob[i])
+		second := uint16(creds.CredentialBlob[i+1])
+		uint16Creds = append(uint16Creds, first+second*256)
 	}
 
 	runes := utf16.Decode(uint16Creds)
 	secret := string(runes)
 
-	return &Credential{
+	return Credential{
 		Username: creds.UserName,
 		Password: secret,
 	}, nil
