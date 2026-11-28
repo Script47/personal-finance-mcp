@@ -42,24 +42,39 @@ func getPortfolio(ctx context.Context, account Account) (any, error) {
 		creds, err := credentials.Get(string(account))
 
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 
-		req := trading212.AccountSummaryRequest
-
-		resp, err := trading212.Request[trading212.AccountSummaryResponse](ctx, req, trading212.Auth{
+		accountSummaryResp, err := trading212.Request[trading212.AccountSummaryResponse](ctx, trading212.AccountSummaryRequest, trading212.Auth{
 			APIKey:    creds.Username,
 			SecretKey: creds.Password,
 		})
 
 		if err != nil {
-			return "", fmt.Errorf(
-				"failed to fetch portfolio: %w",
+			return nil, fmt.Errorf(
+				"failed to fetch account summary: %w",
 				err,
 			)
 		}
 
-		return resp, nil
+		//time.Sleep(time.Second * 2)
+
+		positionsResp, err := trading212.Request[[]trading212.PositionsResponse](ctx, trading212.PositionsRequest, trading212.Auth{
+			APIKey:    creds.Username,
+			SecretKey: creds.Password,
+		})
+
+		if err != nil {
+			return nil, fmt.Errorf(
+				"failed to fetch positions: %w",
+				err,
+			)
+		}
+
+		return struct trading212.Portfolio{
+			AccountSummary: accountSummaryResp,
+			Positions:      positionsResp,
+		}, nil
 
 	default:
 		return "", fmt.Errorf(
