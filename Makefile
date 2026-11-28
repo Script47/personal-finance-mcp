@@ -1,8 +1,8 @@
 build:
 	powershell -ExecutionPolicy Bypass -File ./scripts/build.ps1
 
-test.src:
+test:
+	go test -cover ./...
 
-
-test.mcp:
+mcp:
 	npx @modelcontextprotocol/inspector go run .

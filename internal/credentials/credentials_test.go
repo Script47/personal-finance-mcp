@@ -9,11 +9,10 @@ import (
 )
 
 func TestGet(t *testing.T) {
-	// create dummy cred
 	tmp := wincred.NewGenericCredential("portfolio-mcp")
 
 	var pass []byte
-	encPass := utf16.Encode([]rune("password"))
+	encPass := utf16.Encode([]rune("passwo€rd"))
 
 	for _, u := range encPass {
 		pass = append(pass, byte(u))
@@ -35,7 +34,7 @@ func TestGet(t *testing.T) {
 
 	expect := Credential{
 		Username: "portfolio-mcp-test",
-		Password: "password",
+		Password: "passwo€rd",
 	}
 
 	got, err := Get(tmp.TargetName)
