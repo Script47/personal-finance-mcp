@@ -100,6 +100,7 @@ func (p Portfolio) Register(server *mcp.Server) error {
 		}, nil, nil
 	})
 
+	return nil
 }
 
 func getPortfolio(ctx context.Context, account Account) (any, error) {
