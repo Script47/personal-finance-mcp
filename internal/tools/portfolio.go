@@ -28,13 +28,12 @@ func AccountsList() []string {
 	return []string{string(Trading212Invest), string(Trading212ISA), string(All)}
 }
 
-type Portfolio struct {
-}
+type Portfolio struct{}
 
 func (p Portfolio) Definition() (*mcp.Tool, error) {
 	inputSchema, err := jsonschema.For[GetPortfolioInput](nil)
 	if err != nil {
-		return &mcp.Tool{}, err
+		return nil, err
 	}
 	inputSchema.Properties["account"].Description = "Which account's portfolio to fetch from."
 
@@ -60,47 +59,49 @@ func (p Portfolio) Register(server *mcp.Server) error {
 		return err
 	}
 
-	mcp.AddTool(server, def, func(ctx context.Context, req *mcp.CallToolRequest, input GetPortfolioInput) (*mcp.CallToolResult, any, error) {
-		var resp any
-
-		if input.Account == All {
-			combinedPortfolio := map[string]any{}
-
-			for _, a := range []Account{Trading212Invest, Trading212ISA} {
-				out, err := getPortfolio(ctx, a)
-
-				if err != nil {
-					combinedPortfolio[string(a)] = err.Error()
-				} else {
-					combinedPortfolio[string(a)] = out
-				}
-			}
-
-			resp = combinedPortfolio
-		} else {
-			portfolioResp, err := getPortfolio(ctx, input.Account)
-
-			if err != nil {
-				return nil, nil, err
-			}
-
-			resp = portfolioResp
-		}
-
-		jsonResp, err := json.Marshal(resp)
-
-		if err != nil {
-			return nil, nil, fmt.Errorf("failed to marshal response: %w", err)
-		}
-
-		return &mcp.CallToolResult{
-			Content: []mcp.Content{
-				&mcp.TextContent{Text: string(jsonResp)},
-			},
-		}, nil, nil
-	})
+	mcp.AddTool(server, def, p.handle)
 
 	return nil
+}
+
+func (p Portfolio) handle(ctx context.Context, req *mcp.CallToolRequest, input GetPortfolioInput) (*mcp.CallToolResult, any, error) {
+	var resp any
+
+	if input.Account == All {
+		combinedPortfolio := map[string]any{}
+
+		for _, a := range []Account{Trading212Invest, Trading212ISA} {
+			out, err := getPortfolio(ctx, a)
+
+			if err != nil {
+				combinedPortfolio[string(a)] = err.Error()
+			} else {
+				combinedPortfolio[string(a)] = out
+			}
+		}
+
+		resp = combinedPortfolio
+	} else {
+		portfolioResp, err := getPortfolio(ctx, input.Account)
+
+		if err != nil {
+			return nil, nil, err
+		}
+
+		resp = portfolioResp
+	}
+
+	jsonResp, err := json.Marshal(resp)
+
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to marshal response: %w", err)
+	}
+
+	return &mcp.CallToolResult{
+		Content: []mcp.Content{
+			&mcp.TextContent{Text: string(jsonResp)},
+		},
+	}, nil, nil
 }
 
 func getPortfolio(ctx context.Context, account Account) (any, error) {
