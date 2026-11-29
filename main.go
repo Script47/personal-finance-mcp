@@ -21,13 +21,13 @@ func main() {
 	}, nil)
 
 	for _, t := range registeredTools {
-		getPortfolioDefinition, err := t.Definition()
+		def, err := t.Definition()
 
 		if err != nil {
 			log.Fatal(err)
 		}
 
-		mcp.AddTool(server, &getPortfolioDefinition, t.Handle)
+		mcp.AddTool(server, def, t.Handle)
 	}
 
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {

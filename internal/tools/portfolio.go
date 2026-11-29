@@ -31,10 +31,10 @@ func AccountsList() []string {
 type Portfolio struct {
 }
 
-func (p Portfolio) Definition() (mcp.Tool, error) {
+func (p Portfolio) Definition() (*mcp.Tool, error) {
 	inputSchema, err := jsonschema.For[GetPortfolioInput](nil)
 	if err != nil {
-		return mcp.Tool{}, err
+		return &mcp.Tool{}, err
 	}
 	inputSchema.Properties["account"].Description = "Which account's portfolio to fetch from."
 
@@ -46,7 +46,7 @@ func (p Portfolio) Definition() (mcp.Tool, error) {
 
 	inputSchema.Properties["account"].Enum = accounts
 
-	return mcp.Tool{
+	return &mcp.Tool{
 		Name:        "get-portfolio",
 		Description: "Get the portfolio for specified or all linked accounts.",
 		InputSchema: inputSchema,
@@ -60,7 +60,7 @@ func (p Portfolio) Handle(ctx context.Context, req *mcp.CallToolRequest, input G
 		combinedPortfolio := map[string]any{}
 
 		for _, a := range []Account{Trading212Invest, Trading212ISA} {
-			out, err := Get(ctx, a)
+			out, err := getPortfolio(ctx, a)
 
 			if err != nil {
 				combinedPortfolio[string(a)] = err.Error()
@@ -71,7 +71,7 @@ func (p Portfolio) Handle(ctx context.Context, req *mcp.CallToolRequest, input G
 
 		resp = combinedPortfolio
 	} else {
-		portfolioResp, err := Get(ctx, input.Account)
+		portfolioResp, err := getPortfolio(ctx, input.Account)
 
 		if err != nil {
 			return nil, nil, err
@@ -93,7 +93,7 @@ func (p Portfolio) Handle(ctx context.Context, req *mcp.CallToolRequest, input G
 	}, nil, nil
 }
 
-func Get(ctx context.Context, account Account) (any, error) {
+func getPortfolio(ctx context.Context, account Account) (any, error) {
 	switch account {
 	case Trading212Invest, Trading212ISA:
 		creds, err := credentials.Get(string(account))
