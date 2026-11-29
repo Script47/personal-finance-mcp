@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"log"
 	"portfolio-mcp/internal/portfolio"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -33,16 +32,16 @@ func GetPortfolio(ctx context.Context, req *mcp.CallToolRequest, input GetPortfo
 
 		resp = combinedPortfolio
 	} else {
-		portfolio, err := portfolio.Get(ctx, input.Account)
+		portfolioResp, err := portfolio.Get(ctx, input.Account)
 
 		if err != nil {
 			return nil, nil, err
 		}
 
-		resp = portfolio
+		resp = portfolioResp
 	}
 
-	respJson, err := json.Marshal(resp)
+	json, err := json.Marshal(resp)
 
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to marshal response: %w", err)
@@ -50,17 +49,17 @@ func GetPortfolio(ctx context.Context, req *mcp.CallToolRequest, input GetPortfo
 
 	return &mcp.CallToolResult{
 		Content: []mcp.Content{
-			&mcp.TextContent{Text: string(respJson)},
+			&mcp.TextContent{Text: string(json)},
 		},
 	}, nil, nil
 }
 
-func GetPortfolioDefinition() mcp.Tool {
+func GetPortfolioDefinition() (mcp.Tool, error) {
 	inputSchema, err := jsonschema.For[GetPortfolioInput](nil)
 	if err != nil {
-		log.Fatal(err)
+		return mcp.Tool{}, err
 	}
-	inputSchema.Properties["account"].Description = "Which provider's portfolio to fetch from."
+	inputSchema.Properties["account"].Description = "Which account's portfolio to fetch from."
 
 	accounts := []any{}
 
@@ -72,7 +71,7 @@ func GetPortfolioDefinition() mcp.Tool {
 
 	return mcp.Tool{
 		Name:        "get-portfolio",
-		Description: "Get portfolio for specified or all linked accounts.",
+		Description: "Get the portfolio for specified or all linked accounts.",
 		InputSchema: inputSchema,
-	}
+	}, nil
 }

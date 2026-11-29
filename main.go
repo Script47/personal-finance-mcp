@@ -14,7 +14,12 @@ func main() {
 		Version: "1.0.0",
 	}, nil)
 
-	getPortfolioDefinition := tools.GetPortfolioDefinition()
+	getPortfolioDefinition, err := tools.GetPortfolioDefinition()
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	mcp.AddTool(server, &getPortfolioDefinition, tools.GetPortfolio)
 
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {

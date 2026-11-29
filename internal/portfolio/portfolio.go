@@ -59,7 +59,7 @@ func Get(ctx context.Context, account Account) (any, error) {
 		}, nil
 
 	default:
-		return "", fmt.Errorf(
+		return nil, fmt.Errorf(
 			"unsupported account type: %s. expected one of %s",
 			account,
 			strings.Join(AccountsList(), ","),
