@@ -1,7 +1,6 @@
 package credentials
 
 import (
-	"log"
 	"testing"
 	"unicode/utf16"
 
@@ -18,8 +17,6 @@ func TestGet(t *testing.T) {
 		pass = append(pass, byte(u))
 		pass = append(pass, byte(u/256))
 	}
-
-	log.Println(pass)
 
 	tmp.UserName = "portfolio-mcp-test"
 	tmp.CredentialBlob = pass
@@ -42,8 +39,6 @@ func TestGet(t *testing.T) {
 	if err != nil {
 		t.Fatalf("failed to get creds: %v", err)
 	}
-
-	log.Println(got.Password, expect.Password)
 
 	if expect.Password != got.Password {
 		t.Errorf("got %q, want %q", got.Password, expect.Password)
