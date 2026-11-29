@@ -21,16 +21,14 @@ func main() {
 	}, nil)
 
 	for _, t := range registeredTools {
-		def, err := t.Definition()
+		err := t.Register(server)
 
 		if err != nil {
-			log.Fatal(err)
+			log.Fatalln(err)
 		}
-
-		mcp.AddTool(server, def, t.Handle)
 	}
 
 	if err := server.Run(context.Background(), &mcp.StdioTransport{}); err != nil {
-		log.Fatal(err)
+		log.Fatalln(err)
 	}
 }

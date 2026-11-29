@@ -53,44 +53,53 @@ func (p Portfolio) Definition() (*mcp.Tool, error) {
 	}, nil
 }
 
-func (p Portfolio) Handle(ctx context.Context, req *mcp.CallToolRequest, input GetPortfolioInput) (*mcp.CallToolResult, any, error) {
-	var resp any
-
-	if input.Account == All {
-		combinedPortfolio := map[string]any{}
-
-		for _, a := range []Account{Trading212Invest, Trading212ISA} {
-			out, err := getPortfolio(ctx, a)
-
-			if err != nil {
-				combinedPortfolio[string(a)] = err.Error()
-			} else {
-				combinedPortfolio[string(a)] = out
-			}
-		}
-
-		resp = combinedPortfolio
-	} else {
-		portfolioResp, err := getPortfolio(ctx, input.Account)
-
-		if err != nil {
-			return nil, nil, err
-		}
-
-		resp = portfolioResp
-	}
-
-	jsonResp, err := json.Marshal(resp)
+func (p Portfolio) Register(server *mcp.Server) error {
+	def, err := p.Definition()
 
 	if err != nil {
-		return nil, nil, fmt.Errorf("failed to marshal response: %w", err)
+		return err
 	}
 
-	return &mcp.CallToolResult{
-		Content: []mcp.Content{
-			&mcp.TextContent{Text: string(jsonResp)},
-		},
-	}, nil, nil
+	mcp.AddTool(server, def, func(ctx context.Context, req *mcp.CallToolRequest, input GetPortfolioInput) (*mcp.CallToolResult, any, error) {
+		var resp any
+
+		if input.Account == All {
+			combinedPortfolio := map[string]any{}
+
+			for _, a := range []Account{Trading212Invest, Trading212ISA} {
+				out, err := getPortfolio(ctx, a)
+
+				if err != nil {
+					combinedPortfolio[string(a)] = err.Error()
+				} else {
+					combinedPortfolio[string(a)] = out
+				}
+			}
+
+			resp = combinedPortfolio
+		} else {
+			portfolioResp, err := getPortfolio(ctx, input.Account)
+
+			if err != nil {
+				return nil, nil, err
+			}
+
+			resp = portfolioResp
+		}
+
+		jsonResp, err := json.Marshal(resp)
+
+		if err != nil {
+			return nil, nil, fmt.Errorf("failed to marshal response: %w", err)
+		}
+
+		return &mcp.CallToolResult{
+			Content: []mcp.Content{
+				&mcp.TextContent{Text: string(jsonResp)},
+			},
+		}, nil, nil
+	})
+
 }
 
 func getPortfolio(ctx context.Context, account Account) (any, error) {
