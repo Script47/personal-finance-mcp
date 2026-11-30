@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"portfolio-mcp/internal/credentials"
+	"portfolio-mcp/internal/request"
 	"portfolio-mcp/internal/trading212"
 	"strings"
 
@@ -12,20 +13,20 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-type Account string
-
-type GetPortfolioInput struct {
-	Account Account `json:"account" jsonschema:"required"`
-}
+type account string
 
 const (
-	Trading212Invest Account = "t212-invest"
-	Trading212ISA    Account = "t212-isa"
-	All              Account = "all"
+	trading212Invest account = "t212-invest"
+	trading212ISA    account = "t212-isa"
+	all              account = "all"
 )
 
 func AccountsList() []string {
-	return []string{string(Trading212Invest), string(Trading212ISA), string(All)}
+	return []string{string(trading212Invest), string(trading212ISA), string(all)}
+}
+
+type GetPortfolioInput struct {
+	Account account `json:"account" jsonschema:"required"`
 }
 
 type Portfolio struct{}
@@ -67,10 +68,10 @@ func (p Portfolio) Register(server *mcp.Server) error {
 func (p Portfolio) handle(ctx context.Context, req *mcp.CallToolRequest, input GetPortfolioInput) (*mcp.CallToolResult, any, error) {
 	var resp any
 
-	if input.Account == All {
+	if input.Account == all {
 		combinedPortfolio := map[string]any{}
 
-		for _, a := range []Account{Trading212Invest, Trading212ISA} {
+		for _, a := range []account{trading212Invest, trading212ISA} {
 			out, err := getPortfolio(ctx, a)
 
 			if err != nil {
@@ -104,46 +105,31 @@ func (p Portfolio) handle(ctx context.Context, req *mcp.CallToolRequest, input G
 	}, nil, nil
 }
 
-func getPortfolio(ctx context.Context, account Account) (any, error) {
+func getPortfolio(ctx context.Context, account account) (trading212.Portfolio, error) {
 	switch account {
-	case Trading212Invest, Trading212ISA:
+	case trading212Invest, trading212ISA:
 		creds, err := credentials.Get(string(account))
 
 		if err != nil {
-			return nil, err
+			return trading212.Portfolio{}, err
 		}
 
-		accountSummaryResp, err := trading212.Request[trading212.AccountSummaryResponse](ctx, trading212.AccountSummaryRequest, trading212.Auth{
-			APIKey:    creds.Username,
-			SecretKey: creds.Password,
+		p, err := trading212.GetPortfolio(ctx, request.BasicAuth{
+			Username: creds.Username,
+			Password: creds.Password,
 		})
 
 		if err != nil {
-			return nil, fmt.Errorf(
-				"failed to fetch account summary: %w",
+			return trading212.Portfolio{}, fmt.Errorf(
+				"failed to fetch portfolio: %w",
 				err,
 			)
 		}
 
-		positionsResp, err := trading212.Request[[]trading212.PositionsResponse](ctx, trading212.PositionsRequest, trading212.Auth{
-			APIKey:    creds.Username,
-			SecretKey: creds.Password,
-		})
-
-		if err != nil {
-			return nil, fmt.Errorf(
-				"failed to fetch positions: %w",
-				err,
-			)
-		}
-
-		return trading212.Portfolio{
-			AccountSummary: accountSummaryResp,
-			Positions:      positionsResp,
-		}, nil
+		return p, nil
 
 	default:
-		return nil, fmt.Errorf(
+		return trading212.Portfolio{}, fmt.Errorf(
 			"unsupported account type: %s. expected one of %s",
 			account,
 			strings.Join(AccountsList(), ","),

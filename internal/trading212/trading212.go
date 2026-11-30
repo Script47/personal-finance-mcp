@@ -2,20 +2,17 @@ package trading212
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
-	"log"
-	"net/http"
-	"time"
+	"portfolio-mcp/internal/request"
 )
 
-const BaseURL = "https://live.trading212.com/api/v0"
+const (
+	baseURL                = "https://live.trading212.com/api/v0"
+	accountSummaryEndpoint = "/equity/account/summary"
+	positionsEndpoint      = "/equity/positions"
+)
 
-const AccountSummaryEndpoint = "/equity/account/summary"
-const PositionsEndpoint = "/equity/positions"
-
-type AccountSummaryResponse struct {
+type accountSummaryResponse struct {
 	Cash struct {
 		AvailableToTrade  float64 `json:"availableToTrade"`
 		InPies            float64 `json:"inPies"`
@@ -31,7 +28,7 @@ type AccountSummaryResponse struct {
 	Currency   string  `json:"currency"`
 }
 
-type PositionsResponse struct {
+type positionsResponse struct {
 	Instrument struct {
 		Name   string `json:"name"`
 		Ticker string `json:"ticker"`
@@ -51,65 +48,45 @@ type PositionsResponse struct {
 }
 
 type Portfolio struct {
-	AccountSummary AccountSummaryResponse `json:"accountSummary"`
-	Positions      []PositionsResponse    `json:"positions"`
+	AccountSummary accountSummaryResponse `json:"accountSummary"`
+	Positions      []positionsResponse    `json:"positions"`
 }
 
-type Auth struct {
-	APIKey    string
-	SecretKey string
+func GetPortfolio(ctx context.Context, auth request.BasicAuth) (Portfolio, error) {
+	accountSummaryResp, err := request.Send[accountSummaryResponse](ctx, newAccountSummaryRequest(auth))
+
+	if err != nil {
+		return Portfolio{}, fmt.Errorf(
+			"failed to fetch account summary: %w",
+			err,
+		)
+	}
+
+	positionsResp, err := request.Send[[]positionsResponse](ctx, newPositionsRequest(auth))
+
+	if err != nil {
+		return Portfolio{}, fmt.Errorf(
+			"failed to fetch positions: %w",
+			err,
+		)
+	}
+
+	return Portfolio{
+		AccountSummary: accountSummaryResp,
+		Positions:      positionsResp,
+	}, nil
 }
 
-type ProviderRequest struct {
-	Url     string
-	Headers http.Header
+func newAccountSummaryRequest(auth request.BasicAuth) request.Config {
+	return request.Config{
+		URL:       baseURL + accountSummaryEndpoint,
+		BasicAuth: &auth,
+	}
 }
 
-var (
-	AccountSummaryRequest = ProviderRequest{
-		Url: BaseURL + AccountSummaryEndpoint,
+func newPositionsRequest(auth request.BasicAuth) request.Config {
+	return request.Config{
+		URL:       baseURL + positionsEndpoint,
+		BasicAuth: &auth,
 	}
-
-	PositionsRequest = ProviderRequest{
-		Url: BaseURL + PositionsEndpoint,
-	}
-)
-
-func Request[T any](ctx context.Context, request ProviderRequest, auth Auth) (T, error) {
-	var out T
-
-	client := &http.Client{Timeout: time.Second * 5}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, request.Url, nil)
-	req.SetBasicAuth(auth.APIKey, auth.SecretKey)
-
-	for h, hv := range request.Headers {
-		req.Header.Set(h, hv[0])
-	}
-
-	resp, err := client.Do(req)
-
-	if err != nil {
-		return out, fmt.Errorf("request %s failed with error: %w", request.Url, err)
-	}
-
-	defer resp.Body.Close()
-
-	if resp.StatusCode != http.StatusOK {
-		return out, fmt.Errorf("unexpected status received: expected %d got %d", http.StatusOK, resp.StatusCode)
-	}
-
-	body, err := io.ReadAll(resp.Body)
-	if err != nil {
-		log.Printf("failed to read response body: %v", err)
-	}
-
-	log.Println(string(body))
-
-	err = json.Unmarshal(body, &out)
-
-	if err != nil {
-		return out, fmt.Errorf("failed to unmarshal response: %w", err)
-	}
-
-	return out, nil
 }
