@@ -1,5 +1,6 @@
 {
   "name": "@script47/portfolio-mcp",
+  "private": true,
   "homepage": "https://github.com/Script47/portfolio-mcp#readme",
   "bugs": {
     "url": "https://github.com/Script47/portfolio-mcp/issues"
