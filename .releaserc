@@ -1,0 +1,29 @@
+{
+  "branches": ["master"],
+  "plugins": [
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "bin/portfolio-mcp.exe",
+            "label": "Windows AMD64 binary"
+          }
+        ]
+      }
+    ],
+    [
+        "@semantic-release/commit-analyzer",
+        {
+            "preset": "conventionalcommits"
+        }
+    ],
+    [
+        "@semantic-release/release-notes-generator",
+        {
+            "preset": "conventionalcommits"
+        }
+    ],
+    "semantic-release-major-tag"
+  ]
+}

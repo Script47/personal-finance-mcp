@@ -17,7 +17,7 @@ try {
     $env:CGO_ENABLED = "0"
 
     go build -trimpath -ldflags="-s -w" `
-        -o (Join-Path $OutputDir "portfolio.exe") .
+        -o (Join-Path $OutputDir "portfolio-mcp.exe") .
 
     if ($LASTEXITCODE -ne 0) {
         throw "Go build failed"
@@ -27,4 +27,4 @@ finally {
     Pop-Location
 }
 
-Write-Host "Build complete: $OutputDir\portfolio.exe"
+Write-Host "Build complete: $OutputDir\portfolio-mcp.exe"

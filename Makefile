@@ -1,7 +1,10 @@
 build:
 	powershell -ExecutionPolicy Bypass -File ./scripts/build.ps1
 
-test:
+lint:
+	go vet ./...
+
+test: 
 	go test -cover ./...
 
 mcp:

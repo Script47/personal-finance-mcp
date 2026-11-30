@@ -3,4 +3,43 @@ on:
     branches:
       - master
 
+concurrency:
+  group: master
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: 'lts/*'
+  GO_VERSION: '1.27'
+
 jobs:
+  deploy:
+    runs-on: windows-latest
+    permissions:
+      contents: write # to be able to publish a GitHub release
+      issues: write # to be able to comment on released issues
+      pull-requests: write # to be able to comment on released pull requests
+      id-token: write # to enable use of OIDC for trusted publishing and npm provenance    
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@7
+        with:
+          node-version: ${{env.NODE_VERSION}}
+          
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{env.GO_VERSION}}
+      
+      - name: lint
+        run: make lint
+
+      - name: test
+        run: make test
+
+      - name: build
+        run: make build
+
+      - name: release
+        env:
+            GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm ci && npx semantic-release

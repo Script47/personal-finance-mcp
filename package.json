@@ -1,0 +1,16 @@
+{
+  "name": "@script47/portfolio-mcp",
+  "homepage": "https://github.com/Script47/portfolio-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Script47/portfolio-mcp/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Script47/portfolio-mcp.git"
+  },
+  "devDependencies": {
+    "conventional-changelog-conventionalcommits": "^10.4.1",
+    "semantic-release": "^25.0.9",
+    "semantic-release-major-tag": "^0.3.2"
+  }
+}
