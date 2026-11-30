@@ -23,7 +23,6 @@
         {
             "preset": "conventionalcommits"
         }
-    ],
-    "semantic-release-major-tag"
+    ]
   ]
 }
