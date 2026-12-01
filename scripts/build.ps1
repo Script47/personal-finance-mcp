@@ -1,3 +1,6 @@
+param (
+    [string]$Version = "dev"
+)
 
 $ErrorActionPreference = "Stop"
 
@@ -16,7 +19,7 @@ try {
     $env:GOARCH = "amd64"
     $env:CGO_ENABLED = "0"
 
-    go build -trimpath -ldflags="-s -w" `
+    go build -trimpath -ldflags="-s -w -X main.version=$Version" `
         -o (Join-Path $OutputDir "personal-finance-mcp.exe") .
 
     if ($LASTEXITCODE -ne 0) {
