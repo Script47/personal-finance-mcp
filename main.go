@@ -3,7 +3,7 @@ package main
 import (
 	"context"
 	"log"
-	"portfolio-mcp/internal/tools"
+	"personal-finance-mcp/internal/tools"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -16,8 +16,8 @@ var (
 
 func main() {
 	server := mcp.NewServer(&mcp.Implementation{
-		Name:    "portfolio",
-		Version: "1.0.0",
+		Name:    "personal-finance-mcp",
+		Version: "2.0.0",
 	}, nil)
 
 	for _, t := range registeredTools {

@@ -6,9 +6,13 @@
       {
         "assets": [
           {
-            "path": "bin/portfolio-mcp.exe",
+            "path": "dist/personal-finance-mcp.exe",
             "label": "Windows AMD64 binary"
-          }
+          },
+          {
+            "path": "dist/licenses.zip",
+            "label": "Licenses"
+          }          
         ]
       }
     ],

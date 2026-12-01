@@ -4,7 +4,7 @@ $ErrorActionPreference = "Stop"
 # Resolve paths relative to this script
 $ScriptDir = $PSScriptRoot
 $ProjectDir = Split-Path $ScriptDir -Parent
-$OutputDir = Join-Path $ProjectDir "bin"
+$OutputDir = Join-Path $ProjectDir "dist"
 
 # Create output directory
 New-Item -ItemType Directory -Force -Path $OutputDir | Out-Null
@@ -17,7 +17,7 @@ try {
     $env:CGO_ENABLED = "0"
 
     go build -trimpath -ldflags="-s -w" `
-        -o (Join-Path $OutputDir "portfolio-mcp.exe") .
+        -o (Join-Path $OutputDir "personal-finance-mcp.exe") .
 
     if ($LASTEXITCODE -ne 0) {
         throw "Go build failed"
@@ -27,4 +27,4 @@ finally {
     Pop-Location
 }
 
-Write-Host "Build complete: $OutputDir\portfolio-mcp.exe"
+Write-Host "Build complete: $OutputDir\personal-finance-mcp.exe"

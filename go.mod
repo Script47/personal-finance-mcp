@@ -1,4 +1,4 @@
-module portfolio-mcp
+module personal-finance-mcp
 
 go 1.27
 

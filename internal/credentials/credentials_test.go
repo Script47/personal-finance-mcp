@@ -8,7 +8,7 @@ import (
 )
 
 func TestGet(t *testing.T) {
-	tmp := wincred.NewGenericCredential("portfolio-mcp")
+	tmp := wincred.NewGenericCredential("personal-finance-mcp-test")
 
 	var pass []byte
 	encPass := utf16.Encode([]rune("passwo€rd"))
@@ -18,7 +18,7 @@ func TestGet(t *testing.T) {
 		pass = append(pass, byte(u/256))
 	}
 
-	tmp.UserName = "portfolio-mcp-test"
+	tmp.UserName = "personal-finance-username"
 	tmp.CredentialBlob = pass
 
 	err := tmp.Write()
@@ -30,7 +30,7 @@ func TestGet(t *testing.T) {
 	defer tmp.Delete()
 
 	expect := Credential{
-		Username: "portfolio-mcp-test",
+		Username: "personal-finance-username",
 		Password: "passwo€rd",
 	}
 

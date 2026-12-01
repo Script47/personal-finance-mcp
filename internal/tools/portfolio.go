@@ -4,9 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"portfolio-mcp/internal/credentials"
-	"portfolio-mcp/internal/request"
-	"portfolio-mcp/internal/trading212"
+	"personal-finance-mcp/internal/credentials"
+	"personal-finance-mcp/internal/request"
+	"personal-finance-mcp/internal/trading212"
 	"strings"
 
 	"github.com/google/jsonschema-go/jsonschema"

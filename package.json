@@ -1,13 +1,13 @@
 {
-  "name": "@script47/portfolio-mcp",
+  "name": "@script47/personal-finance-mcp",
   "private": true,
-  "homepage": "https://github.com/Script47/portfolio-mcp#readme",
+  "homepage": "https://github.com/Script47/personal-finance-mcp#readme",
   "bugs": {
-    "url": "https://github.com/Script47/portfolio-mcp/issues"
+    "url": "https://github.com/Script47/personal-finance-mcp/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Script47/portfolio-mcp.git"
+    "url": "git+https://github.com/Script47/personal-finance-mcp.git"
   },
   "devDependencies": {
     "conventional-changelog-conventionalcommits": "^10.4.1",

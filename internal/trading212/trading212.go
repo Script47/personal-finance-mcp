@@ -3,7 +3,7 @@ package trading212
 import (
 	"context"
 	"fmt"
-	"portfolio-mcp/internal/request"
+	"personal-finance-mcp/internal/request"
 )
 
 const (
