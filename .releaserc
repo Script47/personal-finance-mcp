@@ -32,9 +32,8 @@
             "label": "Licenses"
           }
         ],
-        "successComment": false,
-        "releasedLabels": false,
-        "failComment": false
+        "successCommentCondition": false,
+        "failCommentCondition": false
       }
     ]
   ]
