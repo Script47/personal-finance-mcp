@@ -9,6 +9,8 @@ import (
 )
 
 var (
+	version = "dev"
+
 	registeredTools = []tools.Tool{
 		tools.Portfolio{},
 	}
@@ -17,7 +19,7 @@ var (
 func main() {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "personal-finance-mcp",
-		Version: "2.0.0",
+		Version: version,
 	}, nil)
 
 	for _, t := range registeredTools {

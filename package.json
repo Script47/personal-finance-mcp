@@ -10,6 +10,7 @@
     "url": "git+https://github.com/Script47/personal-finance-mcp.git"
   },
   "devDependencies": {
+    "@semantic-release/exec": "^7.1.0",
     "conventional-changelog-conventionalcommits": "^10.4.1",
     "semantic-release": "^25.0.9"
   },

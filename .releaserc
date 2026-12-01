@@ -2,6 +2,24 @@
   "branches": ["master"],
   "plugins": [
     [
+        "@semantic-release/commit-analyzer",
+        {
+            "preset": "conventionalcommits"
+        }
+    ],
+    [
+        "@semantic-release/exec",
+        {
+            "prepareCmd": "make build VERSION=${nextRelease.version}"
+        }
+    ],
+    [
+        "@semantic-release/release-notes-generator",
+        {
+            "preset": "conventionalcommits"
+        }
+    ],
+    [
       "@semantic-release/github",
       {
         "assets": [
@@ -12,21 +30,9 @@
           {
             "path": "dist/licenses.zip",
             "label": "Licenses"
-          }          
+          }
         ]
       }
-    ],
-    [
-        "@semantic-release/commit-analyzer",
-        {
-            "preset": "conventionalcommits"
-        }
-    ],
-    [
-        "@semantic-release/release-notes-generator",
-        {
-            "preset": "conventionalcommits"
-        }
     ]
   ]
 }
