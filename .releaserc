@@ -31,7 +31,10 @@
             "path": "dist/licenses.zip",
             "label": "Licenses"
           }
-        ]
+        ],
+        "successComment": false,
+        "releasedLabels": false,
+        "failComment": false
       }
     ]
   ]
