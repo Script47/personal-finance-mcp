@@ -1,3 +1,5 @@
+.PHONY: build lint test mcp
+
 build:
 	powershell -ExecutionPolicy Bypass -File ./scripts/build.ps1
 
