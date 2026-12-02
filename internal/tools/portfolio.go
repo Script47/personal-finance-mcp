@@ -21,18 +21,18 @@ const (
 	all              account = "all"
 )
 
-func AccountsList() []string {
+func accountsList() []string {
 	return []string{string(trading212Invest), string(trading212ISA), string(all)}
 }
 
-type GetPortfolioInput struct {
+type getPortfolioInput struct {
 	Account account `json:"account" jsonschema:"required"`
 }
 
 type Portfolio struct{}
 
 func (p Portfolio) Definition() (*mcp.Tool, error) {
-	inputSchema, err := jsonschema.For[GetPortfolioInput](nil)
+	inputSchema, err := jsonschema.For[getPortfolioInput](nil)
 	if err != nil {
 		return nil, err
 	}
@@ -40,7 +40,7 @@ func (p Portfolio) Definition() (*mcp.Tool, error) {
 
 	accounts := []any{}
 
-	for _, a := range AccountsList() {
+	for _, a := range accountsList() {
 		accounts = append(accounts, any(a))
 	}
 
@@ -65,7 +65,7 @@ func (p Portfolio) Register(server *mcp.Server) error {
 	return nil
 }
 
-func (p Portfolio) handle(ctx context.Context, req *mcp.CallToolRequest, input GetPortfolioInput) (*mcp.CallToolResult, any, error) {
+func (p Portfolio) handle(ctx context.Context, req *mcp.CallToolRequest, input getPortfolioInput) (*mcp.CallToolResult, any, error) {
 	var resp any
 
 	if input.Account == all {
@@ -132,7 +132,7 @@ func getPortfolio(ctx context.Context, account account) (trading212.Portfolio, e
 		return trading212.Portfolio{}, fmt.Errorf(
 			"unsupported account type: %s. expected one of %s",
 			account,
-			strings.Join(AccountsList(), ","),
+			strings.Join(accountsList(), ","),
 		)
 	}
 }
