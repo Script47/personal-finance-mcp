@@ -26,7 +26,7 @@ func accountsList() []string {
 }
 
 type getPortfolioInput struct {
-	Account account `json:"account" jsonschema:"required"`
+	Account account `json:"account"`
 }
 
 type Portfolio struct{}
