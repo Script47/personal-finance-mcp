@@ -41,7 +41,7 @@ func Send[T any](ctx context.Context, cfg Config) (T, error) {
 	resp, err := client.Do(req)
 
 	if err != nil {
-		return out, fmt.Errorf("request %s failed with error: %w", cfg.URL, err)
+		return out, err
 	}
 
 	defer resp.Body.Close()
@@ -55,7 +55,7 @@ func Send[T any](ctx context.Context, cfg Config) (T, error) {
 	if err != nil {
 		return out, fmt.Errorf("failed to read response body: %w", err)
 	}
-	
+
 	err = json.Unmarshal(body, &out)
 
 	if err != nil {
